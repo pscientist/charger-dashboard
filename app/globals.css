@@ -1,26 +1,94 @@
-@import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+* { box-sizing: border-box }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  --mint: #cff4eb;
+  --green: #107f74;
+  margin: 0;
+  color: #07152b;
+  background: #fdf9f8;
+  font: 16px/1.3 system-ui, sans-serif;
+}
+main { width: min(95%, 1060px); margin: clamp(20px,5vh,60px) auto; container-type: inline-size }
+h1,h2,p { margin: 0 }
+header { padding: 0 2% }
+header p { font-size: 1.2em }
+h1 { font-size: 2.55em; letter-spacing: -.04em; margin: .04em 0 .22em }
+.toolbar, label, .stat, .ev, .power { display: flex; align-items: center }
+.toolbar { justify-content: space-between; margin-bottom: 1em }
+.toolbar label { position: relative }
+.toolbar svg { position: absolute; width: 1.38em; left: .8em; pointer-events: none }
+.toolbar svg:last-child { left: auto; right: .75em; width: 1.15em }
+select,button,input { font: inherit; color: inherit; border-radius: .8em; cursor: pointer }
+select { appearance: none; background: white; padding: .5em 2.6em; border: 1px solid #cdd4d9; border-radius: 1em }
+.toolbar span { color: #39465a }
+.toolbar span::before { content: ""; display: inline-block; background: #36b829; border-radius: 50%; width: .65em; height: .65em; margin-right: .45em }
+.banner {
+  background: url(/sunshine.svg) right bottom / auto 100% no-repeat, linear-gradient(115deg,#e4f5f2,#e6f7f1);
+  border-radius: 1.35em;
+  padding: 1.6em 4%;
+  margin-bottom: .88em;
+}
+.banner h2 { font-size: 2em; letter-spacing: -.03em; line-height: 1.1 }
+.banner p { color: #30445d; font-size: 1.12em; margin-top: .4em; max-width: 54% }
+.cards { display: grid; grid-template-columns: 1.95fr 1fr 1fr; gap: .8em }
+.card { background: #fffdfc; border: 1px solid #d9dce0; border-radius: 1.15em }
+.flow { grid-row: span 2; padding: .9em 3.6% .45em; display: flex; flex-direction: column }
+.diagram { display: grid; grid-template-columns: 38% 24% 38%; grid-template-rows: 29% 29% 29%; align-content: space-between; flex: 1; min-height: 12.7em }
+.arrows,.solar { grid-row: span 3 }
+.arrows { width: 100%; height: 100%; fill: none; stroke: #13a693; stroke-linecap: round; stroke-linejoin: round }
+.arrows path { vector-effect: non-scaling-stroke; stroke-width: 2.6 }
+.power { background: #e6f2f8; border-radius: .9em; justify-content: center; gap: 10%; font-weight: 600; line-height: 1.22 }
+.power div { min-width: 49% }
+.power svg { width: 23%; color: #075674 }
+strong { display: block; font-size: 1.35em; letter-spacing: -.025em }
+.solar { align-self: center; height: 58%; flex-direction: column; gap: 0; background: var(--mint); text-align: center; border-radius: 1.35em }
+.solar svg { width: 34%; color: var(--green) }
+.solar strong { font-size: 1.55em }
+.battery { background: #fff0da }
+.battery svg { color: #bb6206 }
+.flow p { text-align: center; color: #57606c; margin-top: .4em }
+.stat { justify-content: center; gap: 10%; font-weight: 600; padding: .8em 0 }
+.stat strong { font-size: 1.8em; white-space: nowrap }
+.stat svg,.ev svg { width: 22%; color: var(--green) }
+.stat span { display: inline-block; font-size: .88em; background: #ffeac6; color: #a54600; padding: .15em .9em; border-radius: 2em }
+.gauge { position: relative; height: 3.8em; width: 2.42em; border: .18em solid #22323c; border-radius: .42em; display: flex; align-items: end }
+.gauge div { width: 100%; background: #f1b458; border-radius: 0 0 .2em .2em }
+.gauge::before { content: ""; position: absolute; width: 46%; height: .4em; background: #22323c; left: 27%; top: -.54em; border-radius: .15em }
+.ev { grid-column: span 2; padding: .9em; gap: 4% }
+.ev svg { width: 11% }
+.ev div { flex: 1 }
+.ev h2 { display: flex; align-items: center; justify-content: space-between; font-size: 1.2em }
+.ev p { font-size: .88em; color: #38444e }
+progress { display: block; width: 100%; height: .85em; margin: .52em 0; appearance: none; background: #dce0e2; border: none; border-radius: 1em; overflow: hidden }
+progress::-webkit-progress-bar { background: #dce0e2 }
+progress::-webkit-progress-value { background: var(--green); border-radius: 1em }
+progress::-moz-progress-bar { background: var(--green); border-radius: 1em }
+button { background: var(--green); border: none; color: white; padding: .75em 1.25em; font-size: .9em; font-weight: 600 }
+button:hover { background: #09675d }
+dialog { border: none; border-radius: 1em; padding: 1.5em; color: inherit }
+dialog::backdrop { background: #10203066 }
+dialog label { justify-content: space-between; gap: 1em; margin: 1em 0 }
+input { padding: .5em; border: 1px solid #bbc6ce }
+dialog button { margin: 1em .5em 0 0 }
+dialog button[type=button] { background: #e6f2f8; color: inherit }
+footer { text-align: center; color: #62717f; font-size: .8em; margin: 1em }
+@container (max-width: 990px) {
+  .cards { grid-template-columns: repeat(2,1fr) }
+  .flow { grid-column: span 2 }
+  .banner { padding: 1em 4%; background-size: 54% auto, cover }
+  .banner h2 { font-size: 1.65em }
+  .banner p { margin-top: .25em; max-width: 15em }
+  .solar svg { max-width: 4em }
+  .power svg,.stat svg,.ev svg { max-width: 3.6em }
+}
+@container (max-width: 540px) {
+  header,.banner,.cards { font-size: max(11px, 2.95cqw) }
+  .toolbar span,.ev p { font-size: max(11px,.92em) }
+  .ev { gap: 3% }
+}
+@container (max-width: 430px) {
+  .ev { flex-wrap: wrap; row-gap: .8em }
+  .ev button { width: 100%; font-size: 13px }
+  .banner p { max-width: 50%; font-size: max(12px,1.12em) }
+  .diagram { min-height: 14em }
+  .stat strong { font-size: 1.6em }
 }

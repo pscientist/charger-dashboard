@@ -9,9 +9,9 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   turbopack: {
     rules: {
-      "*.css": {
+      "*.tailwind.css": {
         loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+        as: "*.tailwind.css",
       },
     },
   },
