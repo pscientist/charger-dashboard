@@ -8,11 +8,14 @@ import EnergyFlow from "./components/EnergyFlow";
 import BatteryCard from "./components/BatteryCard";
 import SolarCard from "./components/SolarCard";
 import EVCard from "./components/EVCard";
+import { useEnergyData } from "./hooks/useEnergyData";
 
 export default function Dashboard({ homes }: { homes: EnergySnapshot[] }) {
-  const [records, setRecords] = useState(homes);
+  // const [records, setRecords] = useState(homes);
+  const { data: records, error } = useEnergyData(homes);
   const [index, setIndex] = useState(0);
   const data = records[index];
+
   return <main>
     <header>
       <p>Good morning, Cathy</p>
