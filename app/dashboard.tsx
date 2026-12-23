@@ -22,12 +22,17 @@ export default function Dashboard({ homes }: { homes: EnergySnapshot[] }) {
 
 // Component that fetches live energy data and renders the dashboard view
 function LiveDashboard({ homes }: { homes: EnergySnapshot[] }) {
-  const { data: records, error } = useEnergyDataWithTS(homes); // live data (mock)
-  return <DashboardView records={records} error={error} />;
+  const { data: records, error, refetch, isFetching } = useEnergyDataWithTS(homes); // live data (mock)
+  return <DashboardView records={records} error={error} refresh={refetch} busy={isFetching} />;
 }
 
 // View component for displaying the main dashboard content
-function DashboardView({ records, error }: { records: EnergySnapshot[]; error?: string | null }) {
+function DashboardView({ records, error, refresh, busy }: {
+  records: EnergySnapshot[];
+  error?: string | null;
+  refresh?: () => void;
+  busy?: boolean;
+}) {
   const [index, setIndex] = useState(0);
   const [settings, setSettings] = useState<Record<string, ChargingSettings>>({});
   const data = records[index];
@@ -42,8 +47,9 @@ function DashboardView({ records, error }: { records: EnergySnapshot[]; error?: 
 
   return <main>
     <header>    
-      <p>Good morning, Cathy</p>
-      <h1>Your energy</h1>
+      <div className="dashboard-title">
+        <p>Hello Owner</p>
+      </div>
       <div className="toolbar">
         <label><Icon name="home"/>
           <select aria-label="Select home" value={index} onChange={e => setIndex(Number(e.target.value))}>
@@ -53,6 +59,8 @@ function DashboardView({ records, error }: { records: EnergySnapshot[]; error?: 
         <span role="status" className={error ? "offline" : undefined}>
           {error === undefined ? "Connecting…" : error ?? "Live · Updated just now"}
         </span>
+        <button className="refresh" aria-label="Refresh energy readings" disabled={!refresh || busy}
+          onClick={() => refresh?.()}><Icon name="refresh"/></button>
       </div>
     </header>
     <SunshineBanner/>
@@ -63,11 +71,9 @@ function DashboardView({ records, error }: { records: EnergySnapshot[]; error?: 
       <BatteryCard battery={data.battery}/>
       <SolarCard total={data.solar.todayKWh}/>
 
-      {/* evPercent, settings, onSave */}
-      <EVCard evPercent={data.ev.percent} 
+      <EVCard key={data.house_name} evPercent={data.ev.percent}
         settings={{ ...data.chargingSettings, ...settings[data.house_name] }} 
         onSave={saveSettings}/>
-        key={data.house_name} {/* Ensure the EVCard re-renders when switching homes */}
     </div>
     <footer>Demo data</footer>
   </main>;

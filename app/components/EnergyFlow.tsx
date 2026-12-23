@@ -1,4 +1,5 @@
 import { memo } from "react";
+import { Icon } from "../icons";
 import PowerBox from "./PowerBox";
 
 function EnergyFlow({ solarKW, homeKW, carKW }: {
@@ -8,6 +9,7 @@ function EnergyFlow({ solarKW, homeKW, carKW }: {
 }) {
   // In both demo homes, all surplus goes to battery storage.
   return <section className="card flow" aria-label="Current power flow">
+    <h2>Energy flow</h2>
     <div className="diagram">
       <PowerBox icon="solar" label="Solar" power={solarKW}/>
       <svg className="arrows" aria-hidden="true" viewBox="0 0 100 300" preserveAspectRatio="none">
@@ -18,7 +20,7 @@ function EnergyFlow({ solarKW, homeKW, carKW }: {
       <PowerBox icon="car" label="Car" power={carKW}/>
       <PowerBox icon="battery" label="Battery" power={solarKW-homeKW-carKW}/>
     </div>
-    <p>Grid &nbsp;<b>0.0 kW</b></p>
+    <p><Icon name="grid"/> Grid <b>0.0 kW</b></p>
   </section>;
 }
 

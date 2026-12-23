@@ -12,7 +12,7 @@ async function fetchEnergy({ signal }: QueryFunctionContext): Promise<EnergySnap
 }
 
 export function useEnergyDataWithTS(initialData: EnergySnapshot[]) {
-  const { data, error } = useQuery({
+  const { data, error, refetch, isFetching } = useQuery({
     queryKey: ["energy"],
     queryFn: fetchEnergy,
     initialData,
@@ -23,5 +23,5 @@ export function useEnergyDataWithTS(initialData: EnergySnapshot[]) {
     retry: false,
   });
 
-  return { data, error: error ? "Unable to retrieve live readings" : null };
+  return { data, refetch, isFetching, error: error ? "Unable to retrieve live readings" : null };
 }
