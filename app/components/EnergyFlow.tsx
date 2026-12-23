@@ -1,8 +1,11 @@
-import type { EnergySnapshot } from "../data";
+import { memo } from "react";
 import PowerBox from "./PowerBox";
 
-export default function EnergyFlow({ data }: { data: EnergySnapshot }) {
-  const { solarKW, homeKW, carKW } = data;
+function EnergyFlow({ solarKW, homeKW, carKW }: {
+  solarKW: number;
+  homeKW: number;
+  carKW: number;
+}) {
   // In both demo homes, all surplus goes to battery storage.
   return <section className="card flow" aria-label="Current power flow">
     <div className="diagram">
@@ -18,3 +21,5 @@ export default function EnergyFlow({ data }: { data: EnergySnapshot }) {
     <p>Grid &nbsp;<b>0.0 kW</b></p>
   </section>;
 }
+
+export default memo(EnergyFlow);

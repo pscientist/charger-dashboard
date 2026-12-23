@@ -1,13 +1,14 @@
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import type { EnergySnapshot } from "../data";
 import { Icon } from "../icons";
 
-export default function EVCard({ data, onSave }: {
-  data: EnergySnapshot;
-  onSave: (updated: EnergySnapshot) => void;
+function EVCard({ evPercent, settings, onSave }: {
+  evPercent: number;
+  settings: EnergySnapshot["chargingSettings"];
+  onSave: (updated: EnergySnapshot["chargingSettings"]) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const { evPercent, targetPercent, readyAt } = data;
+  const { targetPercent, readyAt } = settings;
   const [hour, minute] = readyAt.split(":");
   return <section className="card ev">
     <Icon name="car"/>
@@ -21,7 +22,7 @@ export default function EVCard({ data, onSave }: {
       <form onSubmit={event => {
         event.preventDefault();
         const fields = new FormData(event.currentTarget);
-        onSave({ ...data, targetPercent: Number(fields.get("target")), readyAt: String(fields.get("time")) });
+        onSave({ targetPercent: Number(fields.get("target")), readyAt: String(fields.get("time")) });
         dialog.current?.close();
       }}>
         <h2 id="settings">Manage charging</h2>
@@ -34,3 +35,5 @@ export default function EVCard({ data, onSave }: {
     </dialog>
   </section>;
 }
+
+export default memo(EVCard);

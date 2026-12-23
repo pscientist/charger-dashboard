@@ -1,20 +1,18 @@
-
 import { useEffect, useState } from "react";
-/**
- * 
- */
+import type { EnergySnapshot } from "../data";
+
 export function useEnergyData(initialData: EnergySnapshot[]) {
     const [ data, setData ] = useState(initialData);
     const [ error, setError ] = useState<string | null>(null);
 
     useEffect(() => {
 
-        const controller = AbortController();
-        let timer = ReturnType<typeof setTimeout>
+        const controller = new AbortController();
+        let timer: ReturnType<typeof setTimeout>;
 
         async function fetchEnergy() {
             try {
-                const res = await fetch('api/energy', 
+                const res = await fetch('/api/energy',
                     { signal: controller.signal,
                     cache: 'no-store'  
                     }
@@ -31,7 +29,7 @@ export function useEnergyData(initialData: EnergySnapshot[]) {
                     setError(null);
                 }
 
-            } catch (e) {
+            } catch {
                 if (!controller.signal.aborted) {
                     setError("Unable to retrieve live readings");
                 }
