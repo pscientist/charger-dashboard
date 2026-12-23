@@ -19,6 +19,7 @@ export default function EVCard({ index, savedSettings, onSave }: {
     <Icon name="car"/>
     <div>
       <h2>My EV <small>{evPercent}%</small></h2>
+      <small className="frequency">Charge level · Every 1 min</small>
       <progress aria-label="EV battery" value={evPercent} max="100"/>
       <p>Target {targetPercent}% &nbsp;·&nbsp; Ready by {Number(hour)%12 || 12}:{minute} {Number(hour)<12 ? "am" : "pm"}</p>
     </div>

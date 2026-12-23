@@ -21,6 +21,6 @@ export default function EnergyFlow({ index }: { index: number }) {
       <PowerBox icon="car" label="Car" power={carKW}/>
       <PowerBox icon="battery" label="Battery" power={solarKW-homeKW-carKW}/>
     </div>
-    <p><Icon name="grid"/> Grid <b>0.0 kW</b></p>
+    <p><Icon name="grid"/> Grid <b>0.0 kW</b> <small className="frequency">Fixed</small></p>
   </section>;
 }

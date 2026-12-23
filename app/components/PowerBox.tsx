@@ -7,6 +7,10 @@ export default function PowerBox({ icon, label, power }: {
 }) {
   return <div className={`power ${icon}`}>
     <Icon name={icon}/>
-    <div>{label}<strong>{icon === "battery" && power > 0 && "+"}{power.toFixed(1)} kW</strong></div>
+    <div>
+      {label}
+      <strong>{icon === "battery" && power > 0 && "+"}{power.toFixed(1)} kW</strong>
+      <small className="frequency">Every {icon === "car" ? 10 : 5}s</small>
+    </div>
   </div>;
 }

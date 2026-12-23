@@ -100,7 +100,8 @@ strong { display: block; font-size: 1.37em; font-weight: 750; white-space: nowra
 .solar div { border: none; padding: 0; width: auto; font-size: 1.15em }
 .solar strong { font-size: 1.45em }
 .car,.ev { --accent: #d7a0ff; --surface: #252045 }
-.flow p { gap: .5em; width: 50%; border-top: 1px solid #ffffff29; padding-top: .6em; color: #c1ccd5 }
+.flow p { gap: .5em; width: fit-content; border-top: 1px solid #ffffff29; padding-top: .6em; color: #c1ccd5 }
+.cards .frequency { display: block; font-size: .8em; font-weight: 500; color: #c1ccd5; white-space: nowrap }
 .flow p svg { width: 1.8em }
 .stat { justify-content: center; gap: 5%; font-size: 1.09em; font-weight: 500 }
 .stat svg { width: 30% }
