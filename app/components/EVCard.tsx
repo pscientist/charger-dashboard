@@ -1,12 +1,17 @@
-import { memo, useRef } from "react";
+import { useEnergySelector } from "../hooks/useEnergyDataWithTS";
+import { useRef } from "react";
 import type { EnergySnapshot } from "../data";
 import { Icon } from "../icons";
 
-function EVCard({ evPercent, settings, onSave }: {
-  evPercent: number;
-  settings: EnergySnapshot["chargingSettings"];
+export default function EVCard({ index, savedSettings, onSave }: {
+  index: number;
+  savedSettings?: EnergySnapshot["chargingSettings"];
   onSave: (updated: EnergySnapshot["chargingSettings"]) => void;
 }) {
+  const { evPercent, settings } = useEnergySelector(index, home => ({
+    evPercent: home.ev.percent,
+    settings: savedSettings ?? home.chargingSettings,
+  }));
   const dialog = useRef<HTMLDialogElement>(null);
   const { targetPercent, readyAt } = settings;
   const [hour, minute] = readyAt.split(":");
@@ -35,5 +40,3 @@ function EVCard({ evPercent, settings, onSave }: {
     </dialog>
   </section>;
 }
-
-export default memo(EVCard);

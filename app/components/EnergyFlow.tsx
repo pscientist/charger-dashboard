@@ -1,12 +1,13 @@
-import { memo } from "react";
+import { useEnergySelector } from "../hooks/useEnergyDataWithTS";
 import { Icon } from "../icons";
 import PowerBox from "./PowerBox";
 
-function EnergyFlow({ solarKW, homeKW, carKW }: {
-  solarKW: number;
-  homeKW: number;
-  carKW: number;
-}) {
+export default function EnergyFlow({ index }: { index: number }) {
+  const { solarKW, homeKW, carKW } = useEnergySelector(index, home => ({
+    solarKW: home.solar.powerKW,
+    homeKW: home.home.powerKW,
+    carKW: home.ev.powerKW,
+  }));
   // In both demo homes, all surplus goes to battery storage.
   return <section className="card flow" aria-label="Current power flow">
     <h2>Energy flow</h2>
@@ -23,5 +24,3 @@ function EnergyFlow({ solarKW, homeKW, carKW }: {
     <p><Icon name="grid"/> Grid <b>0.0 kW</b></p>
   </section>;
 }
-
-export default memo(EnergyFlow);
