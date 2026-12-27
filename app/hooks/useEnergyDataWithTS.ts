@@ -1,4 +1,5 @@
-import { useQuery, type QueryFunctionContext } from "@tanstack/react-query";
+import { useQuery, useQueryClient, type QueryFunctionContext } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { homes, type EnergySnapshot } from "../data";
 
 async function fetchEnergy({ signal }: QueryFunctionContext): Promise<EnergySnapshot[]> {
@@ -16,25 +17,162 @@ const energyQuery = {
   queryFn: fetchEnergy,
   initialData: homes,
   initialDataUpdatedAt: 0, // Seed readings have no successful refresh time.
-  refetchOnWindowFocus: false,// Disable automatic refetching when the window regains focus
-  retry: false,// Disable automatic retries on failure beca
+  // Disable automatic refetching when the window regains focus
+  refetchOnWindowFocus: false,
+  // Disable automatic refetching when the network reconnects
+  retry: false,
 };
 
-// Only the toolbar starts requests. Cards observe the same cache entry.
+
+// The toolbar owns the connection. All cards observe the same cache entry.
 export function useEnergyStatus() {
+  const client = useQueryClient();
+  const [status, setStatus] = useState<"connecting" | "live" | "reconnecting">("connecting");
   const { error, refetch, isFetching, dataUpdatedAt } = useQuery({
     ...energyQuery,
-    refetchInterval: 5000,// Poll every 5 seconds
+    enabled: status === "reconnecting",
+    refetchInterval: status === "reconnecting" ? 5000 : false,
   });
-  return { error, refetch, isFetching, dataUpdatedAt };
+
+  useEffect(() => startEnergySocket({
+    url: getEnergySocketUrl(),
+    onReconnect: () => setStatus("reconnecting"),
+    onReadings: readings => {
+      void client.cancelQueries({ queryKey: energyQuery.queryKey });
+      client.setQueryData(energyQuery.queryKey, readings);
+      setStatus("live");
+    },
+  }), [client]);
+
+  return { status, error, refetch, isFetching, dataUpdatedAt };
 }
 
 // Cards can "subscribe" to a value from the current home without triggering a fetch.
 export function useEnergySelector<T>(index: number, select: (home: EnergySnapshot) => T): T {
   const { data } = useQuery({
     ...energyQuery,
-    enabled: false,// Disable automatic fetching; prevents the cards from automatically fetching data
-    select: records => select(records[index]),// Select the value from the current home based on the provided index and selector function
+    // Disable automatic fetching; prevents the cards from automatically fetching data
+    enabled: false,
+    // Select the value from the current home based on the provided index and selector function
+    select: records => select(records[index]),
   });
   return data;
+}
+
+function isSnapshotList(value: unknown): value is EnergySnapshot[] {
+  return Array.isArray(value) && value.length === homes.length &&
+    value.every((reading, i) =>
+      reading?.house_name === homes[i].house_name &&
+      [reading.solar?.powerKW, reading.solar?.todayKWh, reading.home?.powerKW,
+        reading.battery?.percent, reading.ev?.powerKW, reading.ev?.percent,
+        reading.chargingSettings?.targetPercent].every(Number.isFinite) &&
+      typeof reading.chargingSettings?.readyAt === "string"
+    );
+}
+
+const INITIAL_RECONNECT_DELAY_MS = 1000;
+const MAX_RECONNECT_DELAY_MS = 30000;
+const SILENCE_TIMEOUT_MS = 15000;
+
+function getEnergySocketUrl(): string {
+  if (process.env.NEXT_PUBLIC_ENERGY_WS_URL) {
+    return process.env.NEXT_PUBLIC_ENERGY_WS_URL;
+  }
+
+  const protocol = location.protocol === "https:" ? "wss" : "ws";
+  return `${protocol}://${location.hostname}:3001/energy`;
+}
+
+function parseEnergyMessage(data: unknown): EnergySnapshot[] | undefined {
+  if (typeof data !== "string") return undefined;
+
+  let readings: unknown;
+  try {
+    readings = JSON.parse(data);
+  } catch {
+    return undefined;
+  }
+
+  return isSnapshotList(readings) ? readings : undefined;
+}
+
+type EnergySocketOptions = {
+  url: string;
+  onReconnect: () => void;
+  onReadings: (readings: EnergySnapshot[]) => void;
+};
+
+function startEnergySocket({ url, onReconnect, onReadings }: EnergySocketOptions): () => void {
+  let socket: WebSocket | undefined;
+  let reconnectTimer: number | undefined;
+  let silenceTimer: number | undefined;
+  let reconnectDelay = INITIAL_RECONNECT_DELAY_MS;
+  let stopped = false;
+
+  function clearSilenceTimer() {
+    if (silenceTimer !== undefined) {
+      window.clearTimeout(silenceTimer);
+      silenceTimer = undefined;
+    }
+  }
+
+  function resetSilenceTimer(currentSocket: WebSocket) {
+    clearSilenceTimer();
+    silenceTimer = window.setTimeout(() => {
+      silenceTimer = undefined;
+      currentSocket.onclose = null;
+      currentSocket.onmessage = null;
+      currentSocket.close();
+      scheduleReconnect();
+    }, SILENCE_TIMEOUT_MS);
+  }
+
+  function scheduleReconnect() {
+    if (stopped) return;
+
+    onReconnect();
+    reconnectTimer = window.setTimeout(() => {
+      reconnectTimer = undefined;
+      connect();
+    }, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, MAX_RECONNECT_DELAY_MS);
+  }
+
+  function handleMessage(currentSocket: WebSocket, event: MessageEvent) {
+    if (stopped) return;
+
+    const readings = parseEnergyMessage(event.data);
+    if (!readings) return;
+
+    resetSilenceTimer(currentSocket);
+    reconnectDelay = INITIAL_RECONNECT_DELAY_MS;
+    onReadings(readings);
+  }
+
+  function connect() {
+    let currentSocket: WebSocket;
+    try {
+      currentSocket = new WebSocket(url);
+    } catch {
+      scheduleReconnect();
+      return;
+    }
+
+    socket = currentSocket;
+    resetSilenceTimer(currentSocket);
+    currentSocket.onclose = () => {
+      clearSilenceTimer();
+      scheduleReconnect();
+    };
+    currentSocket.onmessage = event => handleMessage(currentSocket, event);
+  }
+
+  connect();
+
+  return () => {
+    stopped = true;
+    clearSilenceTimer();
+    if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer);
+    socket?.close();
+  };
 }

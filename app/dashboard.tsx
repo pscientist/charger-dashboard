@@ -21,11 +21,12 @@ export default function Dashboard() {
 }
 
 function LiveStatus() {
-  const { error, refetch, isFetching, dataUpdatedAt } = useEnergyStatus();
+  const { status, error, refetch, isFetching, dataUpdatedAt } = useEnergyStatus();
   return (
     <>
       <span role="status" className={error ? "offline" : undefined}>
-        {error ? "Unable to retrieve live readings" : dataUpdatedAt
+        {error ? "Unable to retrieve live readings" : status === "reconnecting"
+          ? "Reconnecting… · Using HTTP polling" : status === "live"
           ? `Live · Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}`
           : "Connecting…"}
       </span>
