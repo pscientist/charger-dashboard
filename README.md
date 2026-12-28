@@ -1,36 +1,68 @@
-# Energy dashboard
+# EnergyClear
 
-Use Node.js 24 and run `npm ci`, then `npm run dev`. Open http://localhost:3000.
-For a production build, run `npm run build` followed by `npm start`.
-Both launch commands run Next.js and the demo WebSocket server together.
+EnergyClear is a live home energy dashboard. See how much power your solar panels are generating, how much your home and EV are using, and how much charge is left in your home battery.
 
-## Check live readings
+The demo streams simulated readings for two homes every five seconds. You can explore it without a smart meter, charger, or API key.
 
-Open the browser Network panel and select the WebSocket ending in `/energy`.
-The server sends both homes immediately and every five seconds. The toolbar
-shows **Live** after the first valid message. The refresh button still calls
-`/api/energy` on demand.
+![EnergyClear dashboard showing solar generation, home consumption, battery level and EV charging](public/energyclear-dashboard.png)
 
-To test recovery, run `npx next dev` and `npm run socket` in separate terminals
-instead of using the combined launcher. Stop the socket process. The toolbar
-shows **Reconnecting** and the dashboard polls HTTP every five seconds.
-Restart the socket process. Once a reading arrives, polling stops. Retry
-delays start at one second and increase up to 30 seconds.
+## Explore the dashboard
 
-## Hosting
+- Switch between **My home** and **Beach house** to see each property's energy flow.
+- Check current solar output in kW alongside today's total generation in kWh.
+- Set a target charge and ready time for each EV. These demo settings reset when you reload the page.
+- Follow the **Live** timestamp or refresh the readings manually.
 
-The demo uses `ws://localhost:3001/energy` when opened on localhost.
-For a different port set `ENERGY_WS_PORT` for the socket process and
-`NEXT_PUBLIC_ENERGY_WS_URL` for Next.js before starting development or building.
-The socket server reads environment variables directly from the shell.
-For HTTPS, proxy a secure `wss://` URL to the long-running socket process.
-The demo broadcasts simulated readings to all connected clients.
+## Download and run
 
-## Learn More
+Install [Node.js 24](https://nodejs.org/en/download) with npm. Then clone the repository with Git.
 
-To learn more about Next.js, take a look at the following resources:
+```sh
+git clone https://github.com/pscientist/charger-dashboard.git
+cd charger-dashboard
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+You can also [download the ZIP](https://github.com/pscientist/charger-dashboard/archive/refs/heads/main.zip), extract it, and open a terminal in the extracted folder.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+From the project folder, install the dependencies and start the demo.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [localhost:3000](http://localhost:3000). The command starts both Next.js and the WebSocket server on port 3001. The toolbar shows **Live** when the first reading arrives. Press **Ctrl+C** to stop both processes.
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Dashboard and HTTP API | Next.js 16 App Router, React 19, TypeScript |
+| Styling | Custom CSS |
+| Data fetching and caching | TanStack Query v5 |
+| Live readings | Node.js, ws, browser WebSocket API |
+| Development tools | ESLint, concurrently, npm |
+
+## Development
+
+| Command | Purpose |
+| --- | --- |
+| `npm run lint` | Check the code with ESLint |
+| `npm run build` | Create a production build |
+| `npm start` | Run the production build and WebSocket server |
+| `npm run socket` | Run the WebSocket server alone |
+
+### Test connection recovery
+
+With the combined launcher stopped, run `npx next dev` and `npm run socket` in separate terminals. Open the dashboard and wait for **Live**.
+
+1. Stop the socket server. The toolbar shows **Reconnecting** and the dashboard polls `/api/energy` every five seconds.
+2. Restart it with `npm run socket`. Polling stops when the next live reading arrives.
+
+WebSocket retries start one second apart and back off to 30 seconds. To inspect incoming readings, open the browser's Network panel and select the WebSocket ending in `/energy`.
+
+### Hosting
+
+The local demo connects to `ws://localhost:3001/energy`. To change the port, set `ENERGY_WS_PORT` in the socket server's shell and set `NEXT_PUBLIC_ENERGY_WS_URL` to the matching full URL before starting Next.js or building for production.
+
+For HTTPS deployments, proxy a secure `wss://` URL to the long-running socket process. All connected clients receive the same simulated readings.

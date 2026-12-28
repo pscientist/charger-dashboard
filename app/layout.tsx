@@ -3,7 +3,8 @@ import Providers from "./providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Your energy | Solar & EV",
+  title: "EnergyClear",
+  applicationName: "EnergyClear",
   description: "Demo dashboard for home solar, battery storage and EV charging.",
 };
 

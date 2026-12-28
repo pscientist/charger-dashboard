@@ -52,6 +52,20 @@ function DashboardView() {
     <main>
       <header>
         <div className="dashboard-title">
+          <h1>
+            <svg aria-hidden="true" viewBox="0 0 48 48" width="1.1em" height="1.1em">
+              <defs>
+                <linearGradient id="energy-clear" x1="0" y1="0" x2="1" y2="1">
+                  <stop stopColor="#45ffc0" />
+                  <stop offset="1" stopColor="#00ace5" />
+                </linearGradient>
+              </defs>
+              <path fill="url(#energy-clear)" fillRule="evenodd"
+                d="M44 3C20 3 4 10 4 27a17 17 0 0 0 17 17C38 44 45 27 44 3Z
+                   M33 10 13 27h10l-6 12 19-18H26Z" />
+            </svg>
+            <span>EnergyClear</span>
+          </h1>
           <p>Hello Owner</p>
         </div>
         <div className="toolbar">

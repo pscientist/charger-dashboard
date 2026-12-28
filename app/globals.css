@@ -19,6 +19,15 @@ header,.banner,.cards { font-size: 1.65cqw }
 header,.toolbar,label,.stat,.ev,.power,.flow p { display: flex; align-items: center }
 header { padding: 0 .3% 1.4% 1.6%; gap: 2.4% }
 h1,.banner h2 { font-size: 2.06em; letter-spacing: -.03em }
+.dashboard-title h1 { display: flex; align-items: center; gap: .22em }
+.dashboard-title h1 span { color: #a7e5ff }
+@supports (background-clip: text) {
+  .dashboard-title h1 span {
+    background: linear-gradient(110deg, #cdf5ff, #83ceff);
+    background-clip: text;
+    color: transparent;
+  }
+}
 .toolbar { flex: 1; gap: 1em }
 .toolbar label { position: relative; margin-right: auto }
 .toolbar svg { width: 1.35em; stroke-width: 1.7 }

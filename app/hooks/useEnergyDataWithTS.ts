@@ -19,7 +19,7 @@ const energyQuery = {
   initialDataUpdatedAt: 0, // Seed readings have no successful refresh time.
   // Disable automatic refetching when the window regains focus
   refetchOnWindowFocus: false,
-  // Disable automatic refetching when the network reconnects
+  // Disable automatic retries after a failed fetch
   retry: false,
 };
 
@@ -30,6 +30,9 @@ export function useEnergyStatus() {
   const [status, setStatus] = useState<"connecting" | "live" | "reconnecting">("connecting");
   const { error, refetch, isFetching, dataUpdatedAt } = useQuery({
     ...energyQuery,
+    // the query is enabled only while status === "reconnecting" and 
+    // refetches every 5 seconds in that state. When WebSocket readings 
+    // arrive, the status becomes "live" and polling stops.
     enabled: status === "reconnecting",
     refetchInterval: status === "reconnecting" ? 5000 : false,
   });
@@ -74,19 +77,30 @@ const INITIAL_RECONNECT_DELAY_MS = 1000;
 const MAX_RECONNECT_DELAY_MS = 30000;
 const SILENCE_TIMEOUT_MS = 15000;
 
+/**
+ * Returns the WebSocket URL for energy readings.
+ * Prefers the environment variable NEXT_PUBLIC_ENERGY_WS_URL if set,
+ * otherwise constructs the URL based on the current location.
+ * @returns The WebSocket URL as a string.
+ */
 function getEnergySocketUrl(): string {
   if (process.env.NEXT_PUBLIC_ENERGY_WS_URL) {
     return process.env.NEXT_PUBLIC_ENERGY_WS_URL;
   }
-
   const protocol = location.protocol === "https:" ? "wss" : "ws";
   return `${protocol}://${location.hostname}:3001/energy`;
 }
 
+/**
+ * Parses a WebSocket message containing energy readings.
+ * @param data The raw message data.
+ * @returns An array of EnergySnapshot objects if the message is valid, otherwise undefined.
+ */
 function parseEnergyMessage(data: unknown): EnergySnapshot[] | undefined {
   if (typeof data !== "string") return undefined;
 
   let readings: unknown;
+
   try {
     readings = JSON.parse(data);
   } catch {
@@ -102,6 +116,11 @@ type EnergySocketOptions = {
   onReadings: (readings: EnergySnapshot[]) => void;
 };
 
+/**
+ * 
+ * @param param0 The options for the energy socket, including the URL, reconnect callback, and readings callback.
+ * @returns A function that stops the energy socket when called.
+ */
 function startEnergySocket({ url, onReconnect, onReadings }: EnergySocketOptions): () => void {
   let socket: WebSocket | undefined;
   let reconnectTimer: number | undefined;
@@ -135,6 +154,8 @@ function startEnergySocket({ url, onReconnect, onReadings }: EnergySocketOptions
       reconnectTimer = undefined;
       connect();
     }, reconnectDelay);
+
+    // Schedule the next reconnect attempt with exponential backoff.
     reconnectDelay = Math.min(reconnectDelay * 2, MAX_RECONNECT_DELAY_MS);
   }
 
@@ -159,6 +180,8 @@ function startEnergySocket({ url, onReconnect, onReadings }: EnergySocketOptions
     }
 
     socket = currentSocket;
+    // if successfully connected, start the silence timer 
+    //    to detect inactivity
     resetSilenceTimer(currentSocket);
     currentSocket.onclose = () => {
       clearSilenceTimer();
